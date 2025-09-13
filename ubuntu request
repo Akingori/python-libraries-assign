@@ -1,0 +1,35 @@
+import os
+import requests
+from urllib.parse import urlparse
+from pathlib import Path
+
+def download_image(image_url):
+    try:
+        response = requests.get(image_url, stream=True)
+
+        if response.status_code == 200:
+            url_path = urlparse(image_url).path
+            filename = os.path.basename(url_path) if os.path.basename(url_path) else "downloaded_image.jpg"
+            
+            os.makedirs("Fetched_Images", exist_ok=True)
+            
+            image_path = Path("Fetched_Images") / filename
+            
+            with open(image_path, 'wb') as img_file:
+                for chunk in response.iter_content(1024):
+                    img_file.write(chunk)
+            
+            print(f"Image successfully downloaded and saved as {image_path}")
+        else:
+            print(f"Failed to retrieve the image. HTTP Status code: {response.status_code}")
+    
+    except requests.exceptions.RequestException as e:
+        print(f"An error occurred while downloading the image: {e}")
+
+def main():
+    image_url = input("Enter the URL of the image you want to download: ")
+
+    download_image(image_url)
+
+if __name__ == "__main__":
+    main()
